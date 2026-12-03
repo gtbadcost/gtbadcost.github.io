@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BADMINTON - COST - TTGT · Ghi trận &amp; chia tiền sân</title>
+<meta name="description" content="Ghi trận cầu lông theo round và sân, thống kê thắng thua, chia tiền sân + tiền cầu theo số trận và xuất hóa đơn PDF cho từng người.">
+<meta name="theme-color" content="#15803d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%B8%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#15803d"/><g transform="translate(6 6) scale(.82)"><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 40 L12 8 H52 L42 40 Z"/><path d="M27 40 L24 8 M32 40 V8 M37 40 L40 8 M15 19 H49 M18 29 H46" stroke-width="2"/></g><path d="M22 40 H42 V44 A10 10 0 0 1 22 44 Z" fill="#fde047"/></g></svg><div><b>BADMINTON - COST - TTGT</b><small>Ghi trận · chia tiền sân</small></div></div>
+    <div class="menu">
+      <button class="ghost" id="btn-export" title="Lưu buổi này ra file .json">Lưu<span class="opt"> file</span></button>
+      <label class="ghost btn" title="Mở file .json đã lưu">Mở<span class="opt"> file</span><input type="file" id="file-import" accept=".json,application/json" hidden></label>
+      <button class="ghost danger" id="btn-new">Buổi mới</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="setup">1. Thông tin buổi</button>
+    <button data-view="board">2. Bảng trận</button>
+    <button data-view="summary">3. Tổng hợp &amp; tiền</button>
+  </nav>
+  <div class="net" aria-hidden="true"></div>
+</header>
+
+<main>
+<section class="view" id="view-setup" hidden>
+  <div class="hero">
+    <div class="hero-text">
+      <h1>BADMINTON - COST - TTGT</h1>
+      <p>Ghi trận theo round · thống kê thắng thua · chia tiền sân + cầu theo số trận · hóa đơn PDF kèm QR của host.</p>
+      <ol class="steps"><li>Nhập buổi &amp; người</li><li>Tick sân, bấm Done</li><li>Nhập tiền, xuất PDF</li></ol>
+    </div>
+    <svg class="court" viewBox="-24 -34 718 380" aria-hidden="true">
+      <rect x="0" y="0" width="670" height="305" rx="6" fill="#16a34a"/>
+      <rect x="0" y="0" width="335" height="305" fill="#15803d" opacity=".35"/>
+      <g fill="none" stroke="#fff" stroke-width="5">
+        <rect x="0" y="0" width="670" height="305"/>
+        <path d="M0 23H670M0 282H670M38 0V305M632 0V305M236 0V305M434 0V305M0 152.5H236M434 152.5H670"/>
+      </g>
+      <path d="M335 -18V323" stroke="#0f172a" stroke-width="7"/>
+      <path d="M335 -18V323" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 5"/>
+      <circle cx="335" cy="-18" r="9" fill="#0f172a"/><circle cx="335" cy="323" r="9" fill="#0f172a"/>
+      <path d="M110 238 Q330 -120 548 112" fill="none" stroke="#fde047" stroke-width="5" stroke-dasharray="12 12" stroke-linecap="round"/>
+      <g transform="translate(548 112) rotate(130) translate(-32 -40)">
+        <g fill="#fff" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"><path d="M22 40 L12 8 H52 L42 40 Z"/></g>
+        <path d="M27 40 L24 8 M32 40 V8 M37 40 L40 8 M15 19 H49 M18 29 H46" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+        <path d="M22 40 H42 V44 A10 10 0 0 1 22 44 Z" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+      </g>
+      <g transform="translate(70 250) rotate(-35)" fill="none" stroke="#fff" stroke-linecap="round">
+        <ellipse cx="0" cy="-34" rx="22" ry="28" stroke-width="6"/>
+        <path d="M-10 -58v48M0 -62v56M10 -58v48M-18 -46h36M-21 -34h42M-18 -22h36" stroke-width="2"/>
+        <path d="M0 -6V22" stroke-width="6"/><path d="M0 22V44" stroke-width="12" stroke="#fde047"/>
+      </g>
+    </svg>
+  </div>
+  <div class="card">
+    <h2>Thông tin buổi chơi</h2>
+    <div class="grid">
+      <label>Tên sân <input data-bind="info.venue" placeholder="VD: Châu Dương CN1" autocomplete="off"></label>
+      <label>Địa chỉ sân <input data-bind="info.address" placeholder="VD: An Hội Tây, Gò Vấp" autocomplete="off"></label>
+      <label>Ngày chơi <input type="date" data-bind="info.date"></label>
+      <div class="pair">
+        <label>Giờ bắt đầu <input type="time" data-bind="info.start"></label>
+        <label>Giờ kết thúc <input type="time" data-bind="info.end"></label>
+      </div>
+      <label>Sân số <input id="courts" placeholder="VD: 5, 6" autocomplete="off"><small class="hint">Cách nhau dấu phẩy. Mỗi sân là 1 cột trong mỗi round.</small></label>
+      <label>Người host sân <input data-bind="info.host" placeholder="Tên người đặt sân / thu tiền" autocomplete="off"></label>
+      <label>Tên nhóm / CLB <small>(tùy chọn, làm tiêu đề)</small><input data-bind="info.group" placeholder="VD: Thỏ Badminton" autocomplete="off"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Người tham gia <span class="count" id="roster-count"></span></h2>
+    <label>Dán danh sách (mỗi dòng 1 người; thêm chữ <b>nữ</b> sau tên nếu là nữ)
+      <textarea id="roster-paste" rows="5" placeholder="1. Khang&#10;2. Yến nữ&#10;3. Dương"></textarea>
+    </label>
+    <div class="row"><button id="btn-add-list" class="primary">Thêm vào danh sách</button></div>
+    <ol class="roster" id="roster"></ol>
+  </div>
+
+  <div class="actions"><button class="primary big" data-go="board">Sang bảng trận →</button></div>
+</section>
+
+<section class="view" id="view-board" hidden>
+  <div class="session-line" id="board-info"></div>
+  <div class="toolbar">
+    <form id="add-late" class="inline" autocomplete="off">
+      <input id="late-name" placeholder="Thêm người đến muộn">
+      <button class="ghost" type="submit">+ Thêm</button>
+    </form>
+    <div class="legend">
+      <span><i class="lg on">✓</i>đang đánh</span>
+      <span><i class="lg win">W</i>thắng</span>
+      <span><i class="lg loss">L</i>thua</span>
+      <span><i class="lg done">✓</i>đã done</span>
+    </div>
+  </div>
+  <div class="board-wrap" id="board-wrap"></div>
+  <p class="hint">Bấm ô để tick người vào sân (tối đa 4 người/sân). Đánh xong bấm <b>Done</b> ở đầu cột để ghi trận và chọn người thắng.
+    Bấm lại <b>✓ Done</b> để sửa kết quả hoặc mở lại. Một người chưa done ở sân này thì chưa tick được sang sân khác.</p>
+  <div class="actions"><button class="primary big" data-go="summary">Tổng hợp &amp; tính tiền →</button></div>
+</section>
+
+<section class="view" id="view-summary" hidden>
+  <div class="card">
+    <h2>Chi phí buổi</h2>
+    <div class="grid cost">
+      <label>Tiền thuê sân (đ) <input data-money="courtFee" inputmode="numeric" placeholder="VD: 240000 hoặc 240k" autocomplete="off"></label>
+      <label>Số quả cầu <input data-num="shuttles" inputmode="numeric" placeholder="VD: 12" autocomplete="off"></label>
+      <label>Giá / quả (đ) <input data-money="shuttlePrice" inputmode="numeric" placeholder="VD: 25000 hoặc 25k" autocomplete="off"></label>
+      <label>Làm tròn tiền mỗi người
+        <select data-bind="cost.rounding">
+          <option value="none">Không làm tròn</option>
+          <option value="near1000">Làm tròn 1.000 đ</option>
+          <option value="up1000">Làm tròn lên 1.000 đ</option>
+          <option value="up5000">Làm tròn lên 5.000 đ</option>
+        </select>
+      </label>
+    </div>
+    <div class="formula" id="formula"></div>
+  </div>
+
+  <div class="card">
+    <h2>Chuyển khoản cho host</h2>
+    <div class="qr-row">
+      <div class="qr-box" id="qr-box"></div>
+      <div class="qr-side">
+        <label class="ghost btn">Tải ảnh QR của host<input type="file" id="qr-file" accept="image/*" hidden></label>
+        <button class="ghost danger" id="qr-clear" hidden>Xóa QR</button>
+        <small class="hint">Ảnh QR ngân hàng / MoMo / ZaloPay (nên cắt chỉ còn mã QR). QR được in ở cuối mỗi hóa đơn PDF và ảnh bảng tổng hợp.</small>
+        <label>Thông tin chuyển khoản <small>(tùy chọn)</small><input data-bind="info.bank" placeholder="VD: MB Bank 0123456789 - NGUYEN VAN A" autocomplete="off"></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card stats-card" id="stats"></div>
+
+  <div class="actions">
+    <button class="ghost" id="btn-png">Tải ảnh bảng (PNG)</button>
+    <button class="primary" id="btn-pdf-all">PDF tổng hợp + hóa đơn</button>
+  </div>
+</section>
+</main>
+
+<footer class="foot">Dữ liệu chỉ lưu trong trình duyệt của bạn (không gửi đi đâu). Dùng <b>Lưu file</b> để giữ lại hoặc chuyển sang máy khác.</footer>
+
+<div class="modal" id="modal" hidden><div class="modal-box" role="dialog" aria-modal="true" id="modal-body"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/pdf.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
